@@ -28,7 +28,7 @@ void Fighter::Reset(const Vector3 &position, float yaw, float speed) {
 	yaw_ = yaw;
 	pitch_ = roll_ = 0.0f;
 	speed_ = speed;
-	health_ = 3;
+	health_ = kMaximumHealth;
 }
 
 //===============
@@ -66,6 +66,20 @@ Vector3 Fighter::GetPosition() const {
 
 void Fighter::SetPosition(const Vector3 &position) {
 	GetGameObject().GetTransform().SetLocalPosition(position);
+}
+
+void Fighter::SetAttitude(float yaw, float pitch, float roll) {
+	yaw_ = yaw;
+	pitch_ = pitch;
+	roll_ = roll;
+}
+
+void Fighter::SetSpeed(float speed) {
+	speed_ = std::max(0.0f, speed);
+}
+
+void Fighter::SetHealth(int health) {
+	health_ = std::clamp(health, 0, kMaximumHealth);
 }
 
 // ヨー角とピッチ角から、機体が向いている単位ベクトルを求める

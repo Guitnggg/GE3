@@ -30,6 +30,10 @@ void MissileSystem::Reset() {
 	enemyCooldown_ = 1.8f;
 }
 
+void MissileSystem::ClearMissiles() {
+	missiles_.clear();
+}
+
 //===============
 // 戦闘更新
 //===============

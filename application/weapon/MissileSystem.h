@@ -12,7 +12,6 @@ class CombatInputActions;
 class Fighter;
 class Input;
 class Model;
-class GameEditor;
 struct SceneContext;
 
 /// <summary>
@@ -47,8 +46,12 @@ class MissileSystem final {
 	/// </summary>
 	void Draw(const Camera &camera, float deltaTime);
 
+	/// 現在飛行中のミサイル数を取得する。
+	[[nodiscard]] size_t GetActiveMissileCount() const { return missiles_.size(); }
+	/// 飛行中のミサイルだけを取り除き、発射待ち時間と演出状態は維持する。
+	void ClearMissiles();
+
   private:
-	friend class GameEditor;
 	/// <summary>
 	/// 指定した機体の前方からミサイルを生成する
 	/// </summary>

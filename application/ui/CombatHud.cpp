@@ -71,8 +71,11 @@ void CombatHud::Draw(const Fighter &player, const Fighter &enemy, bool lockedOn,
 		ImGui::Text("RB/LB: speed   A: missile   START: restart");
 		ImGui::Text("Keyboard: WASD flight   Q/E roll   Space missile");
 		ImGui::Separator();
-		ImGui::Text("PLAYER  HP %d/3   SPEED %.0f", player.GetHealth(), player.GetSpeed());
-		ImGui::Text("ENEMY   HP %d/3   RANGE %.0f", std::max(enemy.GetHealth(), 0), Length(Subtract(enemy.GetPosition(), player.GetPosition())));
+		ImGui::Text("PLAYER  HP %d/%d   SPEED %.0f",
+		            player.GetHealth(), Fighter::kMaximumHealth, player.GetSpeed());
+		ImGui::Text("ENEMY   HP %d/%d   RANGE %.0f",
+		            std::max(enemy.GetHealth(), 0), Fighter::kMaximumHealth,
+		            Length(Subtract(enemy.GetPosition(), player.GetPosition())));
 		ImGui::TextColored(lockedOn ? ImVec4{1.0f, 0.25f, 0.15f, 1.0f} : ImVec4{0.65f, 0.65f, 0.65f, 1.0f}, lockedOn ? "LOCKED - FIRE!" : "SEARCHING TARGET");
 		if (battleEnded) {
 			ImGui::Separator();

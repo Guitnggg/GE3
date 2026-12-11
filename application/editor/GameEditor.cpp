@@ -71,9 +71,9 @@ bool GameEditor::Draw(Fighter &player, Fighter &enemy, MissileSystem &missiles, 
 			ImGui::TextColored(lockedOn ? ImVec4{1.0f, 0.3f, 0.2f, 1.0f}
 			                            : ImVec4{0.65f, 0.65f, 0.65f, 1.0f},
 			                   "Lock-on: %s", lockedOn ? "Active" : "None");
-			ImGui::Text("Active missiles: %zu", missiles.missiles_.size());
-			if (!missiles.missiles_.empty() && ImGui::Button("Clear Missiles")) {
-				missiles.Reset();
+			ImGui::Text("Active missiles: %zu", missiles.GetActiveMissileCount());
+			if (missiles.GetActiveMissileCount() > 0 && ImGui::Button("Clear Missiles")) {
+				missiles.ClearMissiles();
 			}
 		}
 
@@ -102,21 +102,27 @@ void GameEditor::DrawFighterEditor(const char *label, Fighter &fighter) {
 		fighter.SetPosition(position);
 	}
 
-	float rotation[] = {fighter.pitch_ * kRadiansToDegrees, fighter.yaw_ * kRadiansToDegrees,
-	                    fighter.roll_ * kRadiansToDegrees};
+	float rotation[] = {fighter.GetPitch() * kRadiansToDegrees, fighter.GetYaw() * kRadiansToDegrees,
+	                    fighter.GetRoll() * kRadiansToDegrees};
 	if (ImGui::DragFloat3("Pitch / Yaw / Roll", rotation, 0.5f, -180.0f, 180.0f, "%.1f deg")) {
-		fighter.pitch_ = rotation[0] * kDegreesToRadians;
-		fighter.yaw_ = rotation[1] * kDegreesToRadians;
-		fighter.roll_ = rotation[2] * kDegreesToRadians;
+		fighter.SetAttitude(rotation[1] * kDegreesToRadians,
+		                    rotation[0] * kDegreesToRadians,
+		                    rotation[2] * kDegreesToRadians);
 	}
-	ImGui::SliderFloat("Speed", &fighter.speed_, 0.0f, 150.0f, "%.1f");
-	ImGui::SliderInt("Health", &fighter.health_, 0, 3);
+	float speed = fighter.GetSpeed();
+	if (ImGui::SliderFloat("Speed", &speed, 0.0f, 150.0f, "%.1f")) {
+		fighter.SetSpeed(speed);
+	}
+	int health = fighter.GetHealth();
+	if (ImGui::SliderInt("Health", &health, 0, Fighter::kMaximumHealth)) {
+		fighter.SetHealth(health);
+	}
 	if (ImGui::Button("Repair")) {
-		fighter.health_ = 3;
+		fighter.SetHealth(Fighter::kMaximumHealth);
 	}
 	ImGui::SameLine();
 	if (ImGui::Button("Destroy")) {
-		fighter.health_ = 0;
+		fighter.SetHealth(0);
 	}
 	ImGui::PopID();
 #else

@@ -13,13 +13,14 @@ class Object3dCommon;
 class TextureManager;
 class PlayerController;
 class EnemyController;
-class GameEditor;
 
 /// <summary>
 /// プレイヤー機と敵機で共有する、機体の状態と表示処理を管理するクラス
 /// </summary>
 class Fighter final : public Component {
   public:
+	static constexpr int kMaximumHealth = 3;
+
 	/// <summary>
 	/// 機体モデル、所属チーム、表示色を初期化する
 	/// </summary>
@@ -50,7 +51,14 @@ class Fighter final : public Component {
 	// ===== 機体状態の参照 =====
 
 	[[nodiscard]] Vector3 GetPosition() const;
+	/// 機体のワールド座標を変更する。
 	void SetPosition(const Vector3 &position);
+	/// 機体のヨー、ピッチ、ロールをまとめて変更する。
+	void SetAttitude(float yaw, float pitch, float roll);
+	/// 前進速度を0以上の値へ変更する。
+	void SetSpeed(float speed);
+	/// 耐久値を0～最大値の範囲へ変更する。
+	void SetHealth(int health);
 	[[nodiscard]] float GetYaw() const { return yaw_; }
 	[[nodiscard]] float GetPitch() const { return pitch_; }
 	[[nodiscard]] float GetRoll() const { return roll_; }
@@ -64,7 +72,6 @@ class Fighter final : public Component {
 	// コントローラーだけが飛行状態を直接更新できるようにする。
 	friend class PlayerController;
 	friend class EnemyController;
-	friend class GameEditor;
 
 	// ===== 表示データ =====
 
@@ -79,6 +86,6 @@ class Fighter final : public Component {
 
 	// ===== 戦闘状態 =====
 
-	int health_ = 3;           // 残り耐久値
+	int health_ = kMaximumHealth; // 残り耐久値
 	Team team_ = Team::Player; // ミサイルの攻撃対象判定に使う所属
 };
