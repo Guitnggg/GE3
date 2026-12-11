@@ -186,21 +186,14 @@ void EngineCore::SetInitialScene(std::unique_ptr<IScene> initialScene) {
 		throw std::logic_error("Initial scene can only be set once after engine initialization.");
 	}
 	SceneContext context{};
-	context.audio = audio_.get();
 	context.assets = assetManager_.get();
-	context.collisionWorld = collisionWorld_.get();
 	context.directXCommon = dxCommon_.get();
 	context.input = input_.get();
 	context.textureManager = textureManager_.get();
-	context.modelManager = modelManager_.get();
 	context.spriteCommon = spriteCommon_.get();
 	context.object3dCommon = object3dCommon_.get();
 	context.time = time_.get();
-	context.frameRateController = frameRateController_.get();
 	context.gpuParticlePipeline = gpuParticlePipeline_.get();
-#ifdef _DEBUG
-	context.imguiManager = imguiManager_.get();
-#endif
 	sceneManager_->Initialize(context, std::move(initialScene));
 	sceneInitialized_ = true;
 }
