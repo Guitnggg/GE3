@@ -47,6 +47,11 @@ class AirCombatScene final : public Scene {
 	/// </summary>
 	void UpdateVisuals();
 
+	/// <summary>
+	/// ミサイル更新前後の耐久値から、最も重要なカメラシェイクを再生する。
+	/// </summary>
+	void UpdateDamageShake(int previousPlayerHealth, int previousEnemyHealth);
+
 	// ===== 機体 =====
 
 	std::shared_ptr<Model> fighterModel_; // 両機で共有する戦闘機モデル

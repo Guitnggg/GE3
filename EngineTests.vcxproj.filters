@@ -14,6 +14,7 @@
     <ClCompile Include="tests\TransformTests.cpp"><Filter>tests</Filter></ClCompile>
     <ClCompile Include="tests\GameObjectTests.cpp"><Filter>tests</Filter></ClCompile>
     <ClCompile Include="tests\CollisionTests.cpp"><Filter>tests</Filter></ClCompile>
+	<ClCompile Include="tests\CameraShakeTests.cpp"><Filter>tests</Filter></ClCompile>
     <ClCompile Include="tests\SettingsTests.cpp"><Filter>tests</Filter></ClCompile>
     <ClCompile Include="engine\scene\SceneManager.cpp"><Filter>engine sources</Filter></ClCompile>
     <ClCompile Include="engine\scene\Scene.cpp"><Filter>engine sources</Filter></ClCompile>
@@ -22,6 +23,7 @@
     <ClCompile Include="engine\object\TransformNode.cpp"><Filter>engine sources</Filter></ClCompile>
     <ClCompile Include="engine\collision\Collision.cpp"><Filter>engine sources</Filter></ClCompile>
     <ClCompile Include="engine\collision\CollisionWorld.cpp"><Filter>engine sources</Filter></ClCompile>
+	<ClCompile Include="engine\effects\CameraShake.cpp"><Filter>engine sources</Filter></ClCompile>
     <ClCompile Include="engine\settings\SettingsStore.cpp"><Filter>engine sources</Filter></ClCompile>
     <ClCompile Include="engine\core\utility\JsonUtility.cpp"><Filter>engine sources</Filter></ClCompile>
   </ItemGroup>

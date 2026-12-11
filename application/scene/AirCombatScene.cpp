@@ -61,7 +61,10 @@ void AirCombatScene::OnUpdate() {
 		lockedOn_ = lockOnSystem_.Update(*player_, *enemy_, camera_.GetCamera());
 		hud_.UpdateLockMarker(lockedOn_, lockOnSystem_.GetScreenPosition(), context.time->GetElapsedTime());
 
+		const int previousPlayerHealth = player_->GetHealth();
+		const int previousEnemyHealth = enemy_->GetHealth();
 		battleEnded_ = missiles_.Update(*context.input, inputActions_, *player_, *enemy_, lockedOn_, deltaTime);
+		UpdateDamageShake(previousPlayerHealth, previousEnemyHealth);
 	}
 
 	camera_.Update(*player_, deltaTime);
@@ -109,4 +112,17 @@ void AirCombatScene::UpdateVisuals() {
 	}
 
 	missiles_.UpdateVisuals(camera_.GetCamera());
+}
+
+void AirCombatScene::UpdateDamageShake(int previousPlayerHealth, int previousEnemyHealth) {
+	const bool playerDamaged = player_->GetHealth() < previousPlayerHealth;
+	const bool enemyDamaged = enemy_->GetHealth() < previousEnemyHealth;
+
+	if (playerDamaged && !player_->IsAlive()) {
+		camera_.StartShake(CombatCamera::ShakeIntensity::Heavy);
+	} else if (enemyDamaged && !enemy_->IsAlive()) {
+		camera_.StartShake(CombatCamera::ShakeIntensity::Medium);
+	} else if (playerDamaged || enemyDamaged) {
+		camera_.StartShake(CombatCamera::ShakeIntensity::Light);
+	}
 }
