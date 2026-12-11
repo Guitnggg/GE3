@@ -8,6 +8,7 @@
 
 class AssetManager;
 class Camera;
+class CombatInputActions;
 class Fighter;
 class Input;
 class Model;
@@ -33,7 +34,8 @@ class MissileSystem final {
 	/// 発射入力、敵の自動発射、誘導、命中判定を更新する
 	/// </summary>
 	/// <returns>いずれかの機体が撃墜された場合はtrue</returns>
-	bool Update(Input &input, Fighter &player, Fighter &enemy, bool lockedOn, float deltaTime);
+	bool Update(const Input &input, const CombatInputActions &actions, Fighter &player, Fighter &enemy,
+	            bool lockedOn, float deltaTime);
 
 	/// <summary>
 	/// 全ミサイルの表示状態を更新する

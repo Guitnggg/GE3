@@ -226,6 +226,17 @@ class Input final {
 	void BindLeftStick(InputActionId action, float deadZone = 0.0f);
 
 	/// <summary>
+	/// 二次元軸アクションへ右スティックを割り当てる。
+	/// </summary>
+	void BindRightStick(InputActionId action, float deadZone = 0.0f);
+
+	/// <summary>
+	/// 指定アクションの物理入力割り当てをすべて解除する。
+	/// キーマッピング変更時に、アクション番号を維持したまま再割り当てできる。
+	/// </summary>
+	void ClearBindings(InputActionId action);
+
+	/// <summary>
 	/// 指定したアクションが押されているかを返す。
 	/// </summary>
 	bool PushAction(InputActionId action) const;
@@ -341,13 +352,24 @@ class Input final {
 	/// <summary>
 	/// 名前付き入力アクションの割り当てと現在状態を保持する。
 	/// </summary>
+	enum class StickSource {
+		Left,
+		Right
+	};
+
+	struct StickBinding {
+		StickSource source = StickSource::Left;
+		float deadZone = 0.0f;
+
+		bool operator==(const StickBinding &) const = default;
+	};
+
 	struct InputAction {
 		std::string name;                                          // アクションを検索する名前
 		InputActionType type = InputActionType::Button;            // アクションが扱う入力形式
 		std::vector<ButtonBinding> buttonBindings;                 // ボタンとして評価する割り当て一覧
 		std::vector<KeyboardAxis2DBinding> keyboardAxis2DBindings; // 二次元軸として評価するキー一覧
-		bool useLeftStick = false;                                 // 左スティックを入力へ含めるか
-		float stickDeadZone = 0.0f;                                // 左スティックへ適用する無効範囲
+		std::vector<StickBinding> stickBindings;                    // 使用するスティックと無効範囲
 		bool previousPressed = false;                              // 前フレームの押下状態
 		bool pressed = false;                                      // 現在フレームの押下状態
 		Vector2 axis2D{};                                          // 現在フレームの二次元入力値

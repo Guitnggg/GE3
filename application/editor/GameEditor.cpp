@@ -97,7 +97,10 @@ void GameEditor::DrawFighterEditor(const char *label, Fighter &fighter) {
 	}
 
 	ImGui::PushID(label);
-	ImGui::DragFloat3("Position", &fighter.position_.x, 0.5f, -4000.0f, 4000.0f, "%.1f");
+	Vector3 position = fighter.GetPosition();
+	if (ImGui::DragFloat3("Position", &position.x, 0.5f, -4000.0f, 4000.0f, "%.1f")) {
+		fighter.SetPosition(position);
+	}
 
 	float rotation[] = {fighter.pitch_ * kRadiansToDegrees, fighter.yaw_ * kRadiansToDegrees,
 	                    fighter.roll_ * kRadiansToDegrees};

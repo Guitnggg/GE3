@@ -63,6 +63,24 @@ class DestroyDuringFixedScene final : public Scene {
 	int &fixedUpdates_;
 	GameObject *object_ = nullptr;
 };
+
+class RetryableScene final : public Scene {
+  public:
+	explicit RetryableScene(int &updates) : updates_(updates) {}
+
+  private:
+	void OnInitialize() override {
+		GameObject &object = CreateGameObject("Initialization Attempt");
+		object.AddComponent<ExternalCounterComponent>(updates_);
+		if (failNextInitialization_) {
+			failNextInitialization_ = false;
+			throw std::runtime_error("Initialization failed after creating a GameObject.");
+		}
+	}
+
+	int &updates_;
+	bool failNextInitialization_ = true;
+};
 } // namespace
 
 TEST_CASE("SceneManager applies scene changes only at frame boundaries") {
@@ -121,5 +139,16 @@ TEST_CASE("Scene stops a GameObject immediately after a fixed-update destroy req
 	                            "Pending-destroy GameObject received a FixedUpdate callback.");
 	scene.FixedUpdate();
 	TestFramework::RequireEqual(componentFixedUpdates, 0, "Destroyed GameObject survived into the next fixed step.");
+	scene.Finalize();
+}
+
+TEST_CASE("Scene rolls back GameObjects after initialization failure") {
+	int fixedUpdates = 0;
+	RetryableScene scene(fixedUpdates);
+	TestFramework::RequireThrows<std::runtime_error>([&] { scene.Initialize({}); },
+	                                                 "Failing initialization did not propagate its error.");
+	scene.Initialize({});
+	scene.FixedUpdate();
+	TestFramework::RequireEqual(fixedUpdates, 1, "A GameObject from the failed initialization survived.");
 	scene.Finalize();
 }

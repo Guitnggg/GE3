@@ -66,6 +66,7 @@ class GameObject final {
 		try {
 			result.OnAttach();
 		} catch (...) {
+			result.owner_ = nullptr;
 			components_.pop_back();
 			throw;
 		}

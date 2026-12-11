@@ -3,6 +3,7 @@
 #include "engine/3D/camera/Camera.h"
 #include "engine/3D/model/Model.h"
 #include "engine/math/SpatialMath.h"
+#include "engine/object/GameObject.h"
 
 #include <algorithm>
 #include <numbers>
@@ -23,7 +24,7 @@ void Fighter::Initialize(Object3dCommon *object3dCommon, TextureManager *texture
 
 // 再戦時に飛行状態と耐久値を開始状態へ戻す
 void Fighter::Reset(const Vector3 &position, float yaw, float speed) {
-	position_ = position;
+	GetGameObject().GetTransform().SetLocalPosition(position);
 	yaw_ = yaw;
 	pitch_ = roll_ = 0.0f;
 	speed_ = speed;
@@ -37,7 +38,7 @@ void Fighter::Reset(const Vector3 &position, float yaw, float speed) {
 // 飛行状態をモデルのTransformへ変換して更新する
 void Fighter::UpdateVisual(const Camera &camera) {
 	auto &transform = object_.GetTransform();
-	transform.translate = position_;
+	transform.translate = GetPosition();
 	transform.rotate = {-pitch_, yaw_ + std::numbers::pi_v<float>, roll_};
 	transform.scale = {1.8f, 1.8f, 1.8f};
 	object_.Update(camera);
@@ -57,6 +58,14 @@ void Fighter::Draw() const {
 // 耐久値が0を下回らないようにダメージを適用する
 void Fighter::ApplyDamage(const Damage &damage) {
 	health_ = std::max(0, health_ - damage.amount);
+}
+
+Vector3 Fighter::GetPosition() const {
+	return GetGameObject().GetTransform().GetWorldPosition();
+}
+
+void Fighter::SetPosition(const Vector3 &position) {
+	GetGameObject().GetTransform().SetLocalPosition(position);
 }
 
 // ヨー角とピッチ角から、機体が向いている単位ベクトルを求める

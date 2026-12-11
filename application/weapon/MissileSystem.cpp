@@ -2,6 +2,7 @@
 
 #include "application/actor/Fighter.h"
 #include "application/combat/Damage.h"
+#include "application/input/CombatInputActions.h"
 #include "engine/3D/camera/Camera.h"
 #include "engine/assets/AssetManager.h"
 #include "engine/input/Input.h"
@@ -34,11 +35,12 @@ void MissileSystem::Reset() {
 //===============
 
 // 発射、誘導、移動、命中、寿命切れを1フレーム分処理する
-bool MissileSystem::Update(Input &input, Fighter &player, Fighter &enemy, bool lockedOn, float deltaTime) {
+bool MissileSystem::Update(const Input &input, const CombatInputActions &actions, Fighter &player, Fighter &enemy,
+                           bool lockedOn, float deltaTime) {
 	// 機体ごとの再発射待ち時間を減らす。
 	playerCooldown_ = std::max(0.0f, playerCooldown_ - deltaTime);
 	enemyCooldown_ = std::max(0.0f, enemyCooldown_ - deltaTime);
-	if (input.TriggerKey(DIK_SPACE) && playerCooldown_ <= 0.0f) {
+	if (input.TriggerAction(actions.GetFirePrimary()) && playerCooldown_ <= 0.0f) {
 		Spawn(player);
 		playerCooldown_ = 0.45f;
 	}

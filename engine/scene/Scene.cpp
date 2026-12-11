@@ -12,6 +12,8 @@ void Scene::Initialize(const SceneContext &context) {
 	try {
 		OnInitialize();
 	} catch (...) {
+		pendingDestroy_.clear();
+		gameObjects_.clear();
 		initialized_ = false;
 		context_ = {};
 		throw;

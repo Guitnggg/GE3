@@ -3,6 +3,7 @@
 #include "application/combat/Damage.h"
 #include "application/combat/Team.h"
 #include "engine/3D/object/Object3d.h"
+#include "engine/object/Component.h"
 
 #include <memory>
 
@@ -17,7 +18,7 @@ class GameEditor;
 /// <summary>
 /// プレイヤー機と敵機で共有する、機体の状態と表示処理を管理するクラス
 /// </summary>
-class Fighter final {
+class Fighter final : public Component {
   public:
 	/// <summary>
 	/// 機体モデル、所属チーム、表示色を初期化する
@@ -48,7 +49,8 @@ class Fighter final {
 
 	// ===== 機体状態の参照 =====
 
-	[[nodiscard]] const Vector3 &GetPosition() const { return position_; }
+	[[nodiscard]] Vector3 GetPosition() const;
+	void SetPosition(const Vector3 &position);
 	[[nodiscard]] float GetYaw() const { return yaw_; }
 	[[nodiscard]] float GetPitch() const { return pitch_; }
 	[[nodiscard]] float GetRoll() const { return roll_; }
@@ -70,7 +72,6 @@ class Fighter final {
 
 	// ===== 飛行状態 =====
 
-	Vector3 position_{};  // ワールド座標
 	float yaw_ = 0.0f;    // 水平方向の向き
 	float pitch_ = 0.0f;  // 機首の上下角度
 	float roll_ = 0.0f;   // 機体の傾き

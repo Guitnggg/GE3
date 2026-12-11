@@ -6,6 +6,7 @@
 #include "application/controller/EnemyController.h"
 #include "application/controller/PlayerController.h"
 #include "application/editor/GameEditor.h"
+#include "application/input/CombatInputActions.h"
 #include "application/ui/CombatHud.h"
 #include "application/weapon/MissileSystem.h"
 #include "engine/scene/Scene.h"
@@ -13,6 +14,7 @@
 #include <memory>
 
 class Model;
+class GameObject;
 
 /// <summary>
 /// 1対1の空戦に必要な機体、武器、カメラ、HUDを統括するゲームシーン
@@ -48,8 +50,10 @@ class AirCombatScene final : public Scene {
 	// ===== 機体 =====
 
 	std::shared_ptr<Model> fighterModel_; // 両機で共有する戦闘機モデル
-	Fighter player_;                      // プレイヤー機
-	Fighter enemy_;                       // 敵機
+	GameObject *playerObject_ = nullptr; // Sceneが所有するプレイヤー機のGameObject
+	GameObject *enemyObject_ = nullptr;  // Sceneが所有する敵機のGameObject
+	Fighter *player_ = nullptr;          // playerObject_が所有する機体Component
+	Fighter *enemy_ = nullptr;           // enemyObject_が所有する機体Component
 
 	// ===== 操作・戦闘システム =====
 
@@ -57,6 +61,7 @@ class AirCombatScene final : public Scene {
 	EnemyController enemyController_;
 	LockOnSystem lockOnSystem_;
 	MissileSystem missiles_;
+	CombatInputActions inputActions_;
 
 	// ===== 表示システム =====
 

@@ -154,9 +154,35 @@ void Input::BindLeftStick(InputActionId action, float deadZone) {
 	if (!std::isfinite(deadZone) || deadZone < 0.0f || deadZone >= 1.0f) {
 		throw std::invalid_argument("Stick dead zone must be finite and in the range [0, 1).");
 	}
-	InputAction &inputAction = RequireAction(action, InputActionType::Axis2D);
-	inputAction.useLeftStick = true;
-	inputAction.stickDeadZone = deadZone;
+	auto &bindings = RequireAction(action, InputActionType::Axis2D).stickBindings;
+	const StickBinding binding{StickSource::Left, deadZone};
+	if (std::find(bindings.begin(), bindings.end(), binding) == bindings.end()) {
+		bindings.push_back(binding);
+	}
+}
+
+void Input::BindRightStick(InputActionId action, float deadZone) {
+	if (!std::isfinite(deadZone) || deadZone < 0.0f || deadZone >= 1.0f) {
+		throw std::invalid_argument("Stick dead zone must be finite and in the range [0, 1).");
+	}
+	auto &bindings = RequireAction(action, InputActionType::Axis2D).stickBindings;
+	const StickBinding binding{StickSource::Right, deadZone};
+	if (std::find(bindings.begin(), bindings.end(), binding) == bindings.end()) {
+		bindings.push_back(binding);
+	}
+}
+
+void Input::ClearBindings(InputActionId action) {
+	if (action == kInvalidInputActionId || action > actions_.size()) {
+		throw std::out_of_range("Invalid input action ID.");
+	}
+	InputAction &inputAction = actions_[action - 1];
+	inputAction.buttonBindings.clear();
+	inputAction.keyboardAxis2DBindings.clear();
+	inputAction.stickBindings.clear();
+	inputAction.previousPressed = false;
+	inputAction.pressed = false;
+	inputAction.axis2D = {};
 }
 
 bool Input::IsBindingPressed(const ButtonBinding &binding) const {
@@ -195,11 +221,11 @@ void Input::UpdateActions() {
 				value.y -= 1.0f;
 			}
 		}
-		if (action.useLeftStick) {
-			Vector2 stick = gamepad_.GetLeftStick();
+		for (const StickBinding &binding : action.stickBindings) {
+			Vector2 stick = binding.source == StickSource::Left ? gamepad_.GetLeftStick() : gamepad_.GetRightStick();
 			const float magnitude = std::sqrt(stick.x * stick.x + stick.y * stick.y);
-			if (magnitude > action.stickDeadZone) {
-				const float remapped = (magnitude - action.stickDeadZone) / (1.0f - action.stickDeadZone);
+			if (magnitude > binding.deadZone) {
+				const float remapped = (magnitude - binding.deadZone) / (1.0f - binding.deadZone);
 				value.x += stick.x / magnitude * remapped;
 				value.y += stick.y / magnitude * remapped;
 			}

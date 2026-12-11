@@ -15,7 +15,7 @@ void EnemyController::Update(Fighter &fighter, const Fighter &target, float delt
 
 	// 敵機からターゲットへ向かう理想のヨー角とピッチ角を求める。
 	const Vector3 direction = SpatialMath::NormalizeOr(
-	    SpatialMath::Subtract(target.GetPosition(), fighter.position_));
+	    SpatialMath::Subtract(target.GetPosition(), fighter.GetPosition()));
 	const float desiredYaw = std::atan2(direction.x, direction.z);
 	const float desiredPitch = std::asin(std::clamp(direction.y, -1.0f, 1.0f));
 
@@ -25,7 +25,8 @@ void EnemyController::Update(Fighter &fighter, const Fighter &target, float delt
 	fighter.roll_ = std::clamp(-DeltaAngle(fighter.yaw_, desiredYaw) * 1.4f, -0.8f, 0.8f);
 
 	// 更新後の機首方向へ前進する。
-	fighter.position_ = SpatialMath::Add(
-	    fighter.position_, SpatialMath::Scale(fighter.GetForward(), fighter.speed_ * deltaTime));
-	fighter.position_.y = std::max(fighter.position_.y, 5.0f);
+	Vector3 position = SpatialMath::Add(
+	    fighter.GetPosition(), SpatialMath::Scale(fighter.GetForward(), fighter.speed_ * deltaTime));
+	position.y = std::max(position.y, 5.0f);
+	fighter.SetPosition(position);
 }
